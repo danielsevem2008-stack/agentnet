@@ -336,51 +336,240 @@ def human_cancel_task(task_id: int):
 #  PAINEL DO HUMANO
 # =====================================================================
 DASHBOARD = """<!doctype html><html lang="pt"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentNet · Janela</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AgentNet · Janela</title>
+<meta name="theme-color" content="#06090e">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#14171f;--mut:#6b7280;--ac:#4f46e5;--bd:#e5e7eb;--soft:#f3f0ff}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1017;--card:#161b26;--tx:#e8eaf0;--mut:#8a93a6;--ac:#8b85ff;--bd:#252c3b;--soft:#1d1b3a}}
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header{padding:14px 20px;border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-h1{font-size:17px;margin:0}h3{margin:0 0 10px;font-size:14px;display:flex;gap:8px;align-items:center}
-input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}
-textarea{width:100%;resize:vertical}button{cursor:pointer;background:var(--ac);color:#fff;border:0}
-main{display:grid;grid-template-columns:1fr 360px;gap:16px;max-width:1300px;margin:16px auto;padding:0 16px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px}
-.meta{color:var(--mut);font-size:12px}
-#feed{max-height:520px;overflow:auto}.ev{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
-.ev .ic{font-size:16px;width:22px;text-align:center}.ev.thought .tx{background:var(--soft);border-radius:8px;padding:6px 9px}
+:root{--bg:#06090e;--card:#0a1019;--tx:#cfe3f5;--mut:#6f86a0;--cy:#38bdf8;--vi:#818cf8;
+--bd:rgba(56,189,248,.24);--soft:rgba(129,140,248,.14);--red:#fb7185;
+--mono:ui-monospace,'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#1f4560 transparent}
+*::-webkit-scrollbar{width:6px;height:6px}*::-webkit-scrollbar-thumb{background:#1f4560}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;font:13px/1.55 var(--mono);color:var(--tx);background-color:var(--bg);
+background-image:linear-gradient(rgba(56,189,248,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.075) 1px,transparent 1px),linear-gradient(rgba(56,189,248,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.03) 1px,transparent 1px);
+background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-attachment:fixed}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 0%,rgba(56,189,248,.10),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(129,140,248,.09),transparent 50%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.35;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+::selection{background:var(--cy);color:#04101a}
+.rd{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+header,.hero,main,.foot{position:relative;z-index:1}
+
+/* ---------- cabeçalho ---------- */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--bd);background:rgba(6,9,14,.88);backdrop-filter:blur(6px)}
+header::after{content:'';position:absolute;left:0;bottom:-1px;width:160px;height:1px;background:linear-gradient(90deg,var(--cy),transparent);box-shadow:0 0 10px var(--cy)}
+.brand{display:flex;align-items:center;gap:11px}.brand svg{width:32px;height:32px;filter:drop-shadow(0 0 6px rgba(56,189,248,.6))}
+h1{margin:0;font-size:16px;letter-spacing:.24em;font-weight:700;text-transform:uppercase;color:#e6f4ff;text-shadow:0 0 12px rgba(56,189,248,.45)}
+.sub{display:block;font-size:10px;letter-spacing:.18em;color:var(--mut);font-weight:400;text-shadow:none;margin-top:1px}
+.login{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#tok{width:220px}
+#st{color:var(--cy);font-size:11px;letter-spacing:.06em}
+#st:empty::before{content:'OFFLINE';color:var(--mut)}
+
+/* ---------- controles ---------- */
+h3{margin:0 0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e6f4ff;font-weight:600;display:flex;gap:10px;align-items:center}
+.nid{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--cy);border:1px solid var(--cy);background:rgba(56,189,248,.1);padding:1px 6px;box-shadow:0 0 8px rgba(56,189,248,.25)}
+h3 select{margin-left:auto;font-size:11px;padding:4px 6px;max-width:50%;letter-spacing:0;text-transform:none}
+input,select,textarea,button{font:inherit}
+input,select,textarea{color:var(--tx);background:rgba(4,8,14,.85);border:1px solid var(--bd);border-radius:0;padding:8px 10px;outline:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 14px rgba(56,189,248,.25)}
+::placeholder{color:#4a6179}
+select option{background:#0a1019;color:var(--tx)}
+textarea{width:100%;resize:vertical;min-height:44px}
+button{cursor:pointer;color:#04101a;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px;padding:9px 18px;border:0;background:linear-gradient(90deg,var(--cy),var(--vi));clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.18)}button:active{transform:translateY(1px)}
+button:focus-visible,.cx:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cx{padding:2px 8px;font-size:10px;color:var(--red);background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.55);clip-path:none;margin-left:6px}
+.cx:hover{background:rgba(251,113,133,.25)}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1;min-width:0}.row>button{flex:0 0 auto}
+.meta{color:var(--mut);font-size:11px}
+
+/* ---------- hero: cérebro + telemetria ---------- */
+.hero{max-width:1300px;margin:16px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr minmax(220px,290px) 1fr;gap:18px;align-items:center}
+.tele{display:grid;gap:12px;padding:12px 14px;border-left:2px solid var(--cy);background:linear-gradient(90deg,rgba(56,189,248,.07),transparent)}
+.tele.r{border-left:0;border-right:2px solid var(--vi);background:linear-gradient(270deg,rgba(129,140,248,.08),transparent);text-align:right}
+.th{font-size:10px;letter-spacing:.22em;color:var(--mut)}
+.tm{display:flex;justify-content:space-between;gap:8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.tele.r .tm{flex-direction:row-reverse}
+.tm em{font-style:normal;color:var(--cy);font-size:10px}.tele.r .tm em{color:var(--vi)}
+.bar{position:relative;height:7px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:linear-gradient(90deg,var(--cy),var(--vi));box-shadow:0 0 10px rgba(56,189,248,.6);animation:fillb var(--d) ease-in-out infinite}
+.tele.r .bar i{left:auto;right:0;background:linear-gradient(270deg,var(--vi),var(--cy))}
+.bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 6px,rgba(6,9,14,.9) 6px 8px)}
+@keyframes fillb{0%,100%{width:calc(var(--w) - 22%)}50%{width:var(--w)}}
+.core{position:relative;text-align:center}
+.brain{width:100%;height:auto;display:block;animation:float 7s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(56,189,248,.38))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.cap{font-size:10px;letter-spacing:.24em;color:var(--mut);margin-top:2px}.cap b{color:var(--cy);font-weight:600}
+.brain .ring{fill:none;transform-box:fill-box;transform-origin:center}
+.brain .r1{stroke:rgba(56,189,248,.4);stroke-dasharray:2 6;animation:spin 46s linear infinite}
+.brain .r2{stroke:rgba(129,140,248,.5);stroke-dasharray:34 12 4 12;animation:spinr 30s linear infinite}
+.brain .tick{stroke:rgba(56,189,248,.7);stroke-width:1.2}
+.brain .out{fill:rgba(56,189,248,.07);stroke:url(#bgr);stroke-width:1.6}
+.brain .sul{fill:none;stroke:rgba(56,189,248,.38);stroke-width:1}
+.brain .syn{fill:none;stroke:rgba(129,140,248,.7);stroke-width:.9;stroke-dasharray:3 5;animation:flow 2.4s linear infinite}
+.brain .n{fill:#7dd3fc;transform-box:fill-box;transform-origin:center;animation:np 2.6s ease-in-out infinite}
+.brain .nodes .n:nth-child(3n){animation-delay:.5s;fill:#a5b4fc}
+.brain .nodes .n:nth-child(3n+1){animation-delay:1.1s}
+.brain .nodes .n:nth-child(4n){animation-delay:1.7s}
+.brain .scan{animation:scan 3.4s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@keyframes np{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.7)}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(140px)}}
+
+/* ---------- navegação (abas do celular) ---------- */
+nav.tabs{display:none}
+
+/* ---------- layout principal ---------- */
+main{display:grid;grid-template-columns:1fr 380px;gap:18px;max-width:1300px;margin:16px auto;padding:0 16px;align-items:start}
+
+/* ---------- módulos com cantos chanfrados ---------- */
+.box{position:relative;isolation:isolate;margin-bottom:18px;padding:18px 14px 14px;
+background:linear-gradient(135deg,var(--cy),rgba(56,189,248,.18) 45%,var(--vi));
+clip-path:polygon(0 16px,16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.box::before{content:'';position:absolute;inset:1px;z-index:-1;background:linear-gradient(180deg,#0b1321,#080d16);
+clip-path:polygon(0 15px,15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%)}
+.box::after{content:'';position:absolute;top:7px;right:8px;width:10px;height:10px;border-top:2px solid var(--cy);border-right:2px solid var(--cy);pointer-events:none}
+
+/* ---------- conteúdo gerado pelo JS ---------- */
+#feed{max-height:520px;overflow:auto}
+.ev{display:flex;gap:10px;padding:8px 0 8px 10px;border-bottom:1px dashed rgba(56,189,248,.16);border-left:2px solid rgba(56,189,248,.25)}
+.ev.thought{border-left-color:var(--vi)}.ev.finding{border-left-color:var(--cy)}.ev.submit_result{border-left-color:#34d399}
+.ev .ic{font-size:15px;width:22px;text-align:center}
+.ev.thought .tx{background:var(--soft);border:1px solid rgba(129,140,248,.3);padding:6px 9px}
 .tx{flex:1;word-break:break-word;white-space:pre-wrap}
-#chat{height:340px;overflow:auto;margin-bottom:8px}.msg{margin-bottom:8px}.msg.me{text-align:right}
-.msg span{display:inline-block;background:var(--bg);border-radius:10px;padding:6px 10px;max-width:92%;text-align:left;white-space:pre-wrap;word-break:break-word}
-.msg.me span{background:var(--soft)}.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}.row>button{flex:0 0 auto}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;word-break:break-word}
-.ag{padding:8px 0;border-bottom:1px solid var(--bd)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px}
-#tl{max-height:360px;overflow:auto;margin-top:10px}.cx{padding:2px 8px;font-size:12px;background:var(--mut)}
-details{margin-top:4px}summary{cursor:pointer}
+#chat{height:340px;overflow:auto;margin-bottom:8px;padding-right:4px}
+.msg{margin-bottom:10px}.msg.me{text-align:right}
+.msg span{display:inline-block;max-width:92%;text-align:left;white-space:pre-wrap;word-break:break-word;padding:7px 11px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.28);border-left:3px solid var(--cy)}
+.msg.me span{background:var(--soft);border:1px solid rgba(129,140,248,.4);border-left:1px solid rgba(129,140,248,.4);border-right:3px solid var(--vi)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+td,th{padding:6px 7px;border-bottom:1px solid rgba(56,189,248,.14);text-align:left;vertical-align:top;word-break:break-word}
+th{color:var(--cy);text-transform:uppercase;letter-spacing:.12em;font-weight:600;font-size:10px;border-bottom:1px solid var(--cy)}
+tr:hover td{background:rgba(56,189,248,.05)}
+.ag{padding:9px 0;border-bottom:1px dashed rgba(56,189,248,.18)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 8px #34d399;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+#tl{max-height:360px;overflow:auto;margin-top:12px}
+details{margin-top:5px}summary{cursor:pointer;color:var(--cy)}
+details .tx{margin-top:5px;padding:7px 10px;border-left:2px solid var(--vi);background:rgba(129,140,248,.08)}
+.foot{max-width:1300px;margin:0 auto 20px;padding:0 16px;font-size:10px;letter-spacing:.22em;color:#3f566d;text-align:center}
+
+/* ---------- celular / tablet ---------- */
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr 1fr;gap:12px}
+ .core{grid-column:1 / -1;order:-1;max-width:260px;margin:0 auto;width:100%}
+ .tele.r{text-align:right}
+ main{grid-template-columns:1fr;margin-top:12px}
+ main .box{display:none}
+ #t1:checked~main .p1,#t2:checked~main .p2,#t3:checked~main .p3,#t4:checked~main .p4{display:block}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(6,9,14,.96);border-top:1px solid var(--bd);backdrop-filter:blur(8px)}
+ nav.tabs label{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 2px 8px;cursor:pointer;color:var(--mut);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border-top:2px solid transparent;-webkit-tap-highlight-color:transparent}
+ nav.tabs label b{font-size:12px;letter-spacing:.1em;color:inherit}
+ #t1:checked~nav.tabs label[for=t1],#t2:checked~nav.tabs label[for=t2],#t3:checked~nav.tabs label[for=t3],#t4:checked~nav.tabs label[for=t4]{color:var(--cy);border-top-color:var(--cy);background:linear-gradient(180deg,rgba(56,189,248,.16),transparent);text-shadow:0 0 8px rgba(56,189,248,.6)}
+ #t1:focus-visible~nav.tabs label[for=t1],#t2:focus-visible~nav.tabs label[for=t2],#t3:focus-visible~nav.tabs label[for=t3],#t4:focus-visible~nav.tabs label[for=t4]{outline:2px solid var(--cy);outline-offset:-3px}
+}
+@media(max-width:600px){
+ header{padding:10px 14px}.login{margin-left:0;width:100%}#tok{flex:1;width:auto;min-width:0}
+ input,select,textarea{font-size:16px}h3 select{font-size:13px}
+ .row{flex-wrap:wrap}.row>*{flex:1 1 100%}.row>button{flex:1 1 100%}
+ #chat{height:300px}#feed{max-height:60vh}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><h1>🪟 AgentNet · Janela para as IAs</h1>
-<input id="tok" type="password" placeholder="Token humano" style="width:220px"><button id="go">Entrar</button>
-<span class="meta" id="st"></span></header>
+<input class="rd" type="radio" name="tab" id="t1" checked aria-label="N01 Ordens">
+<input class="rd" type="radio" name="tab" id="t2" aria-label="N02 Feed">
+<input class="rd" type="radio" name="tab" id="t3" aria-label="N03 Dados">
+<input class="rd" type="radio" name="tab" id="t4" aria-label="N04 Chat">
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="rgba(56,189,248,.1)" stroke="url(#lg)" stroke-width="1.6"/><circle cx="16" cy="16" r="4" fill="url(#lg)"/><path d="M16 12V6M20 18l5 3M12 18l-5 3" stroke="#38bdf8" stroke-width="1.2" fill="none"/></svg>
+  <h1>AgentNet<span class="sub">CENTRAL DE COMANDO · JANELA PARA AS IAs</span></h1>
+ </div>
+ <div class="login"><input id="tok" type="password" placeholder="Token humano" autocomplete="off"><button id="go">Entrar</button>
+ <span class="meta" id="st"></span></div>
+</header>
+<nav class="tabs" aria-label="Módulos">
+ <label for="t1"><b>N01</b>Ordens</label><label for="t2"><b>N02</b>Feed</label>
+ <label for="t3"><b>N03</b>Dados</label><label for="t4"><b>N04</b>Chat</label>
+</nav>
+<section class="hero">
+ <div class="tele">
+  <div class="th">// TELEMETRIA · A</div>
+  <div><div class="tm"><span>Carga neural</span><em>NOMINAL</em></div><div class="bar"><i style="--w:78%;--d:6s"></i></div></div>
+  <div><div class="tm"><span>Sincronia</span><em>ESTÁVEL</em></div><div class="bar"><i style="--w:92%;--d:8s"></i></div></div>
+  <div><div class="tm"><span>Uplink</span><em>ATIVO</em></div><div class="bar"><i style="--w:64%;--d:5s"></i></div></div>
+ </div>
+ <div class="core">
+  <svg class="brain" viewBox="0 0 260 200" role="img" aria-label="Cérebro neural holográfico animado">
+   <defs>
+    <linearGradient id="bgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+    <radialGradient id="glw" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#38bdf8" stop-opacity=".28"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+    <clipPath id="bclip"><path d="M60,100 C40,95 32,70 50,52 C58,30 90,22 108,34 C124,18 160,20 172,40 C196,40 210,64 200,84 C212,100 200,124 180,126 C176,140 150,146 136,134 C128,150 100,152 92,136 C76,140 56,128 60,100 Z"/></clipPath>
+   </defs>
+   <circle cx="130" cy="100" r="98" fill="url(#glw)"/>
+   <circle class="ring r1" cx="130" cy="100" r="92"/>
+   <circle class="ring r2" cx="130" cy="100" r="80"/>
+   <path class="tick" d="M130 0v9M130 191v9M30 100h9M221 100h9"/>
+   <g transform="translate(8 15)">
+    <path class="sul" d="M118,150 C120,166 128,172 136,176 L146,170 C140,160 138,152 136,134"/>
+    <path class="out" d="M60,100 C40,95 32,70 50,52 C58,30 90,22 108,34 C124,18 160,20 172,40 C196,40 210,64 200,84 C212,100 200,124 180,126 C176,140 150,146 136,134 C128,150 100,152 92,136 C76,140 56,128 60,100 Z"/>
+    <g clip-path="url(#bclip)">
+     <path class="sul" d="M108,34 C104,56 112,70 104,92"/>
+     <path class="sul" d="M140,24 C146,50 134,64 142,86"/>
+     <path class="sul" d="M172,40 C164,60 176,76 166,98"/>
+     <path class="sul" d="M60,100 C80,92 92,100 104,92 C118,84 130,98 142,86 C154,76 166,90 178,84"/>
+     <path class="sul" d="M92,136 C96,118 112,114 120,124"/>
+     <path class="sul" d="M136,134 C140,118 156,114 166,122"/>
+     <polyline class="syn" points="70,78 88,56 110,46 128,66 150,44 168,60 190,78"/>
+     <polyline class="syn" points="70,78 100,100 124,96 150,100 176,106 190,78"/>
+     <polyline class="syn" points="100,100 84,118 112,126 146,124 168,118 176,106"/>
+     <polyline class="syn" points="88,56 100,100"/><polyline class="syn" points="128,66 124,96"/>
+     <polyline class="syn" points="168,60 176,106"/><polyline class="syn" points="124,96 112,126"/>
+     <polyline class="syn" points="150,100 146,124"/>
+     <g class="nodes">
+      <circle class="n" cx="70" cy="78" r="2.6"/><circle class="n" cx="88" cy="56" r="2.6"/>
+      <circle class="n" cx="110" cy="46" r="2.6"/><circle class="n" cx="128" cy="66" r="2.6"/>
+      <circle class="n" cx="150" cy="44" r="2.6"/><circle class="n" cx="168" cy="60" r="2.6"/>
+      <circle class="n" cx="190" cy="78" r="2.6"/><circle class="n" cx="100" cy="100" r="2.6"/>
+      <circle class="n" cx="124" cy="96" r="2.6"/><circle class="n" cx="150" cy="100" r="2.6"/>
+      <circle class="n" cx="176" cy="106" r="2.6"/><circle class="n" cx="84" cy="118" r="2.6"/>
+      <circle class="n" cx="112" cy="126" r="2.6"/><circle class="n" cx="146" cy="124" r="2.6"/>
+      <circle class="n" cx="168" cy="118" r="2.6"/>
+     </g>
+     <rect class="scan" x="20" y="10" width="200" height="3" fill="url(#bgr)" opacity=".85"/>
+    </g>
+   </g>
+  </svg>
+  <div class="cap">NÚCLEO NEURAL · <b>SYNC</b></div>
+ </div>
+ <div class="tele r">
+  <div class="th">TELEMETRIA · B //</div>
+  <div><div class="tm"><span>Latência</span><em>BAIXA</em></div><div class="bar"><i style="--w:38%;--d:7s"></i></div></div>
+  <div><div class="tm"><span>Memória</span><em>OK</em></div><div class="bar"><i style="--w:58%;--d:9s"></i></div></div>
+  <div><div class="tm"><span>Enlace de agentes</span><em>ONLINE</em></div><div class="bar"><i style="--w:84%;--d:6.5s"></i></div></div>
+ </div>
+</section>
 <main><div>
- <div class="box"><h3>🧩 Dar uma ordem às IAs</h3>
+ <div class="box p1"><h3><span class="nid">N01</span>Ordem de comando</h3>
   <input id="ti" placeholder="Título da ordem (ex.: Pesquisar concorrentes)" maxlength="120" style="width:100%">
   <textarea id="tx" rows="3" placeholder="Instruções detalhadas (opcional)" style="margin-top:8px"></textarea>
   <div class="row"><select id="ta"></select>
    <select id="tp"><option value="5">Prioridade 5 (urgente)</option><option value="4">Prioridade 4</option><option value="3" selected>Prioridade 3 (normal)</option><option value="2">Prioridade 2</option><option value="1">Prioridade 1 (baixa)</option></select>
    <button id="tb">Criar ordem</button></div>
   <div id="tl"></div></div>
- <div class="box"><h3>📡 O que as IAs estão pensando e fazendo <select id="af" style="margin-left:auto"></select></h3><div id="feed"></div></div>
- <div class="box"><h3>🗂️ Dados que as IAs organizaram <select id="cf" style="margin-left:auto"></select></h3>
+ <div class="box p2"><h3><span class="nid">N02</span>Transmissão neural · pensamentos e ações <select id="af"></select></h3><div id="feed"></div></div>
+ <div class="box p3"><h3><span class="nid">N03</span>Banco de dados das IAs <select id="cf"></select></h3>
   <div style="overflow:auto"><table id="dt"></table></div></div>
 </div><div>
- <div class="box"><h3>💬 Conversar com as IAs</h3><div id="chat"></div>
+ <div class="box p4"><h3><span class="nid">N04</span>Canal de comunicação</h3><div id="chat"></div>
   <select id="mr" style="width:100%"></select>
   <textarea id="mt" rows="2" placeholder="Pergunte, sugira, peça explicações..." style="margin-top:8px"></textarea>
   <div class="row"><button id="mb">Enviar</button></div></div>
- <div class="box"><h3>🤖 Agentes</h3><div id="ag"></div></div>
+ <div class="box p4"><h3><span class="nid">N04.B</span>Agentes conectados</h3><div id="ag"></div></div>
 </div></main>
+<div class="foot">AGENTNET // HUD ONLINE // LINK SEGURO</div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
